@@ -41,6 +41,7 @@
     "@polkadot/types-codec": "^16",
     "@polymeshassociation/polymesh-types": "^5.4.1",
     "@subql/cli": "latest",
+    "@subql/node": "6.4.6",
     "@subql/types": "latest",
     "@subsocial/types": "^0.6.8",
     "@types/jest": "^29.5.1",
@@ -91,7 +92,8 @@
     "calamariChainTypes": "./chainTypes/calamariChainTypes.ts",
     "westmintChaintypes": "./chainTypes/westmintChaintypes.ts",
     "availChainTypes": "./chainTypes/availChainTypes.ts",
-    "bifrostChaintypes": "./chainTypes/bifrostChaintypes.ts"
+    "bifrostChaintypes": "./chainTypes/bifrostChaintypes.ts",
+    "hydraChaintypes": "./chainTypes/hydraChaintypes.ts"
   },
   "resolutions": {
     "ipfs-unixfs": "6.0.6"
