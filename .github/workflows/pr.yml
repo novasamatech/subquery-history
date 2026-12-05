@@ -16,7 +16,8 @@ jobs:
         run: yarn install
       - name: Codegen
         run: yarn codegen
-      - name: Test
-        run: yarn test
+      # Tests load the built chain-types bundles through the SubQuery VM.
       - name: Build
         run: yarn build
+      - name: Test
+        run: yarn test
