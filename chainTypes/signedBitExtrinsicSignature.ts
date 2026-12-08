@@ -1,21 +1,16 @@
 import type { GenericExtrinsicSignatureV4 } from "@polkadot/types/extrinsic/v4/ExtrinsicSignature";
 import type { CodecClass, Registry } from "@polkadot/types/types";
 
-// Canonical copy: novasamatech/subquery-accounts, chainTypes/metadataExtrinsic.ts
-// (SignedBitExtrinsicSignatureV4). Keep both copies in sync; see AGENTS.md for
-// the removal criteria.
-
 /**
- * Overrides ExtrinsicSignatureV4 so that a signed v4 extrinsic stays signed when
- * its signature bytes are all zero. polkadot-js decodes the signature when the
- * version byte's signed bit is set, but reports `isSigned` (and a zero encoded
- * length) from whether the signature is empty; the call is then read from the
- * signer: `findMetaCall: Unable to find Call with index [0, 0]` (Hydration
- * 17730305-2). Keep the signed bit as the source of truth by overriding
- * `isSigned` on the stock instance. Its encodedLength and toU8a read it, and so
- * do GenericExtrinsic.isSigned (inner.signature.isSigned) and
- * GenericExtrinsic.version, which rebuilds the 0x84 byte the hash covers. Every
- * other signature is the stock instance unchanged.
+ * Stock v4 signature whose `isSigned` follows the version byte's signed bit.
+ * polkadot-js (16.5.x through 17.0.2 and master) derives `isSigned` from a
+ * non-empty signature, so a signed extrinsic with an all-zero signature gets a
+ * zero encoded length and its call is read from the signer bytes (Hydration
+ * 17730305-2). Every reader of `isSigned` (encodedLength, toU8a,
+ * Extrinsic.version, hence the hash) then sees the chain's bytes.
+ * Copy of SignedBitExtrinsicSignatureV4 in subquery-accounts
+ * chainTypes/metadataExtrinsic.ts (subquery-accounts PR #101); keep in sync.
+ * Removal condition: AGENTS.md.
  */
 export const SignedBitExtrinsicSignatureV4 = class {
   constructor(

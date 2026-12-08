@@ -9,7 +9,7 @@
     "specVersion": 462,
     "extrinsicIndex": 3,
     "retainedPallets": ["Bonds"],
-    "note": "Metadata reduced to indexer calls/events and transaction extensions; SCALE type IDs and variant indices preserved. Regenerate with debug-asset-hub-block.js --fixture."
+    "note": "Metadata reduced to indexer calls/events, the retained pallets and transaction extensions; SCALE type IDs and variant indices preserved. Regenerate with subquery-accounts scripts/diagnostics/debug-asset-hub-block.js --fixture."
   },
   "extrinsic": "0xf90184b6f32d7043c863638c6ff57a8359c05f7ecbe3fca17cd0a8c457428fa840e1530102a92777dfed36810496b84b4182c1c027556ff4d35cdba8311e4c5688960e4094fbe8c3c781166fc1f3c8b6acc0f59577f171949c18adae9dc1f6d3a85b0b8a681e11130000470189470f008faf2462d26ac2b23201000000000000",
   "extrinsicHash": "0x40d10e2f599ca49588dbc079af11588c149261be9d4fcfa6f2d9f5e98a48c8cb",

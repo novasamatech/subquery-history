@@ -106,8 +106,8 @@ the same `[0, 0]` error appears on another network, add
 regression for its transaction. Do not register it for other networks in advance.
 
 The canonical codec is `SignedBitExtrinsicSignatureV4` in
-`subquery-accounts/chainTypes/metadataExtrinsic.ts`, where every manifest registers it;
-keep both copies in sync. `tests/hydraZeroSignatureExtrinsic.test.ts` uses the three
+`subquery-accounts/chainTypes/metadataExtrinsic.ts` (added by subquery-accounts PR #101),
+where every manifest registers it; keep both copies in sync. `tests/hydraZeroSignatureExtrinsic.test.ts` uses the three
 real transactions, their event records and a real signed `bonds.redeem` of the same
 runtime, with reduced metadata from accounts. It checks the stock failure; call, signer,
 zero signature, nonce, immortal era, tip, mode, bytes and hash; unsigned and ordinary

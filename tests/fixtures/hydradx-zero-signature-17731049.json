@@ -9,7 +9,7 @@
     "specVersion": 462,
     "extrinsicIndex": 4,
     "retainedPallets": ["EVM", "Currencies"],
-    "note": "Metadata reduced to indexer calls/events and transaction extensions; SCALE type IDs and variant indices preserved. Regenerate with debug-asset-hub-block.js --fixture."
+    "note": "Metadata reduced to indexer calls/events, the retained pallets and transaction extensions; SCALE type IDs and variant indices preserved. Regenerate with subquery-accounts scripts/diagnostics/debug-asset-hub-block.js --fixture."
   },
   "extrinsic": "0xf5028400000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000d02085a0000000000000000000000000000000000000000006cc1cfb649be110000000000000000004f00455448004c6c6d54cf0cf5ee687974fb12ccfa383f08b77b0000000000000000140000000f6cc1cfb649be11",
   "extrinsicHash": "0x73423182d9933aa42e156ae60de23d72e9ace2eea2e70af4f1d1b25a7c187c5b",
