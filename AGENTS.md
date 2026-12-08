@@ -29,6 +29,11 @@ This usually means `ChargeAssetTxPayment.assetId` type is misconfigured. The dec
 1. Correct spec version ranges in chain types
 2. Correct `MultiLocation` version (`MultiLocationV3` for newer runtimes)
 
+For index `[0, 0]` on a signed v4 extrinsic (version byte `0x84`) whose signature
+bytes are all zero, see the zero-signature decoder below. The `NovaAssetId` /
+`MultiLocation` spec-range overrides are not the cause; the network's chain types
+must register `ExtrinsicSignatureV4: SignedBitExtrinsicSignatureV4`.
+
 **"Invalid data passed to Mortal era" while fetching an Asset Hub block:**
 A general-v5 transaction can be misread using the v4 extension order. Polkadot,
 Kusama, and Westend Asset Hub register the shared decoder described below.
@@ -73,6 +78,50 @@ Future runtime changes need fixtures for the actual extension pipeline and revie
 of any new authorization semantics. An unrecognized signed origin can be reported
 as unsigned, which makes `handleHistoryElement` skip ordinary transaction history.
 Verify history entities as well as codec fields when extending this adapter.
+
+### Zero-Signature v4 Extrinsic Decoder (Hydration)
+
+Hydration block `17730305` (runtime `hydradx 462`) stopped the indexer with
+`createType(ExtrinsicV4):: createType(Call):: findMetaCall: Unable to find Call with index [0, 0]`.
+Extrinsic `2` is a signed v4 `evm.call` from `0x00…0080` with an all-zero
+`MultiSignature::Ed25519`, which the chain accepted (fee paid, call failed). Blocks
+`17730801-2` (`dispatcher.dispatchWithExtraGas`) and `17731049-4` (`utility.batchAll`)
+hold two more from the same signer. polkadot-js decodes the v4 signature because the
+signed bit is set, then reports it unsigned with a zero encoded length because the
+signature is empty, so the call is read from the signer bytes. polkadot-js 16.5.x,
+17.0.2 and upstream master behave the same.
+
+`chainTypes/signedBitExtrinsicSignature.ts` overrides `ExtrinsicSignatureV4`: when the
+signed bit is set and the stock signature reports unsigned, it sets `isSigned` on the
+stock instance; every other signature is unchanged. Only `hydra.yaml` registers it,
+through `chainTypes/hydraChaintypes.ts`. The transactions are indexed as signed
+extrinsics of their signer, like any other.
+
+History registers decoder overrides per network, on evidence, as it does with
+`assetHubExtrinsic.ts` for the three Asset Hubs; many manifests here have no chain
+types file at all. Hydration is the only network where this error has been observed. If
+the same `[0, 0]` error appears on another network, add
+`ExtrinsicSignatureV4: SignedBitExtrinsicSignatureV4` to that network's chain types
+(creating and registering a chain types file if it has none) together with a
+regression for its transaction. Do not register it for other networks in advance.
+
+The canonical codec is `SignedBitExtrinsicSignatureV4` in
+`subquery-accounts/chainTypes/metadataExtrinsic.ts` (added by subquery-accounts PR #101),
+where every manifest registers it; keep both copies in sync. `tests/hydraZeroSignatureExtrinsic.test.ts` uses the three
+real transactions, their event records and a real signed `bonds.redeem` of the same
+runtime, with reduced metadata from accounts. It checks the stock failure; call, signer,
+zero signature, nonce, immortal era, tip, mode, bytes and hash; unsigned and ordinary
+signed v4 decoding and history equal to stock; and the history entities of the three
+transactions and of the batch's token transfers. `tests/hydraChaintypesBundle.test.ts`
+loads the bundle named by `hydra.yaml` (`dist/hydraChaintypes.js`) with the chain-types
+VM loader of `@subql/node` (a dev dependency pinned to the Docker image's version) and
+decodes the three transactions through it, so run `yarn build` before `yarn test`; the
+PR workflow does.
+
+Remove the override and its registration only when a published SubQuery runtime's
+stock codec decodes the three transactions with the asserted signed origin, bytes and
+hash; the stock-failure test fails first. Verify the accounts tests before removing
+the copy here.
 
 ---
 
@@ -262,6 +311,9 @@ findMetaCall: Unable to find Call with index [218, 168]
 ```bash
 # Build the project
 yarn build
+
+# Run the tests (after yarn build: some load the built chain-types bundles)
+yarn test
 
 # Check current spec version on a chain
 # Use node REPL with @polkadot/api
